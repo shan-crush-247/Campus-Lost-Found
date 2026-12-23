@@ -18,3 +18,5 @@ This file records project setup commands for change tracking. Version numbers ar
 | 2026-12-23 | `npx prisma generate` | Regenerated the Prisma client for the new schema |
 | 2026-12-23 | `npm run build` | Verified the 0.2.0 production PWA build |
 | 2026-12-23 | `npm run lint` | Lint passes with one advisory warning in the data-loading hook |
+| 2026-12-23 | `gh repo create Campus-Lost-Found --source . --push` | Created the GitHub repository and pushed `main` |
+| 2026-12-23 | `npm run deploy:pages` | Built for `/Campus-Lost-Found/` and published to the `gh-pages` branch |

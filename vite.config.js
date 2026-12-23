@@ -23,9 +23,11 @@ export default defineConfig({
         theme_color: '#0b2d78',
         background_color: '#f4f7fb',
         display: 'standalone',
-        start_url: '/',
+        // Relative so the installed app works at "/" and under the GitHub Pages sub-path.
+        start_url: './',
+        scope: './',
         icons: [
-          { src: '/icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' }
+          { src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' }
         ]
       },
       workbox: {

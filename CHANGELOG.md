@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.1 - 2026-12-23
+- Published the app on GitHub Pages: https://shan-crush-247.github.io/Campus-Lost-Found/
+- Added the `build:pages` and `deploy:pages` scripts. The router and PWA manifest now work under a sub-path, and a 404.html fallback makes deep links work.
+
 ## 0.5.0 - 2026-12-23
 - Replaced the top pill menu and bottom dock with a fixed sidebar on desktop (Dashboard, Browse items, My activity, Administration, user card with sign out) and a 4-tab bottom bar on mobile.
 - Moved "Report item" out of the menus into a floating action button: a labelled pill on desktop and a round "+" above the tab bar on mobile. It pops in on every screen, then bobs and pulses, and is hidden on the report page itself.

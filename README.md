@@ -2,6 +2,8 @@
 
 Progressive web application for reporting, searching, matching, claiming, and administering lost and found items for Valluvar College.
 
+**Live demo:** https://shan-crush-247.github.io/Campus-Lost-Found/ (runs in demo mode; see the demo accounts below)
+
 ## Features
 
 - **Registration and sign-in**: only `@valluvar.ac.in` email addresses can register. Accounts listed in `ADMIN_EMAILS` get the staff (admin) role.
@@ -34,6 +36,10 @@ Progressive web application for reporting, searching, matching, claiming, and ad
 7. Register with an address from `ADMIN_EMAILS` to get the staff dashboard.
 
 The PWA production build is available through `npm run build` and `npm run preview`. To point the built frontend at a different API host, set `VITE_API_URL`.
+
+## Deploy to GitHub Pages
+
+Run `npm run deploy:pages`. It builds the app for the `/Campus-Lost-Found/` sub-path and publishes the output to the `gh-pages` branch, which GitHub Pages serves. Pages hosts the frontend only, so the live site always runs in demo mode.
 
 ## Demo mode
 

@@ -989,3 +989,44 @@ a.kpi:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(
   .filter-bar .search-box { flex-basis: 100%; }
   .filter-bar .select { flex: 1; width: auto; }
 }
+
+/* ============ ID card, compact version (overrides the boxed layout above) ============ */
+.id-card { padding-bottom: 6px; }
+.id-card-top { padding: 11px 20px; }
+.id-card-body { align-items: center; gap: 16px; padding: 18px 20px 14px; border-bottom: 1px solid var(--border); }
+.id-card .profile-photo { width: 76px; height: 76px; border-radius: 22px; font-size: 26px; box-shadow: 0 0 0 3px var(--surface-solid), 0 0 0 5px color-mix(in srgb, var(--id1) 55%, transparent); }
+.id-identity h1 { margin: 0 0 3px; font-size: 24px; }
+.id-identity p { font-size: 14px; margin-bottom: 8px; }
+.id-identity .role-badge { font-size: 11px; }
+.id-sections { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; }
+.id-section { padding: 12px 20px 8px; min-width: 0; }
+.id-section + .id-section { border-left: 1px solid var(--border); }
+.id-section h2 { margin: 0 0 4px; color: var(--faint); font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+.kv-list { margin: 0; }
+.kv-list div { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 8px 0; border-top: 1px solid var(--border); }
+.kv-list div:first-child { border-top: 0; }
+.kv-list dt { flex: none; color: var(--muted); font-size: 13px; }
+.kv-list dd { margin: 0; min-width: 0; text-align: right; font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
+.kv-list dd.missing { color: var(--faint); font-weight: 500; font-style: italic; }
+
+@media (max-width: 700px) {
+  .id-sections { grid-template-columns: 1fr; }
+  .id-section + .id-section { border-left: 0; border-top: 1px solid var(--border); }
+}
+@media (max-width: 560px) {
+  .id-card { border-radius: 20px; }
+  .id-card-top { padding: 9px 14px; gap: 10px; }
+  .id-card-top .brand-mark { width: 30px; height: 30px; border-radius: 9px; }
+  .id-card-top .brand-mark svg { width: 16px; }
+  .id-college strong { font-size: 12.5px; }
+  .id-college span { font-size: 11px; }
+  .id-kind { padding: 4px 9px; font-size: 10px; letter-spacing: 1px; }
+  .id-card-body { padding: 14px 14px 12px; gap: 12px; }
+  .id-card .profile-photo { width: 60px; height: 60px; border-radius: 18px; font-size: 21px; }
+  .id-identity h1 { font-size: 20px; }
+  .id-identity p { font-size: 12.5px; margin-bottom: 6px; }
+  .id-section { padding: 10px 14px 6px; }
+  .kv-list div { padding: 7px 0; gap: 10px; }
+  .kv-list dt { font-size: 12.5px; }
+  .kv-list dd { font-size: 13px; }
+}

@@ -20,21 +20,31 @@ const isStaff = (user) => user.role === 'ADMIN'
 const THIS_YEAR = new Date().getFullYear()
 const mobileText = (m) => (m ? `+91 ${m.slice(0, 5)} ${m.slice(5)}` : null)
 
-// Every detail shown on the ID card, in reading order.
-function cardFields(user) {
+const joinParts = (...parts) => parts.filter(Boolean).join(' · ') || null
+
+// Every detail on the ID card, grouped and in reading order. Related values share a row to keep it short.
+function cardSections(user) {
   if (isStaff(user)) {
     return [
-      ['Staff ID', user.registerNo], ['Designation', user.designation], ['Department', user.department],
-      ['Staff type', user.staffType], ['Office location', user.officeLocation, 'wide'], ['Office hours', user.officeHours],
-      ['Extension', user.extension && `Ext. ${user.extension}`], ['Year joined', user.joinedYear], ['Mobile', mobileText(user.mobile)],
-      ['College email', user.email, 'wide'],
+      { title: 'Role', rows: [
+        ['Staff ID', user.registerNo], ['Designation', user.designation], ['Department', user.department],
+        ['Staff type', user.staffType], ['Year joined', user.joinedYear],
+      ] },
+      { title: 'Office & contact', rows: [
+        ['Office', user.officeLocation], ['Hours', user.officeHours], ['Extension', user.extension && `Ext. ${user.extension}`],
+        ['Mobile', mobileText(user.mobile)], ['Email', user.email],
+      ] },
     ]
   }
   return [
-    ['Register number', user.registerNo], ['Department', user.department], ['Programme', user.programme],
-    ['Year of study', yearLabel(user.year)], ['Batch', user.batch], ['Section', user.section],
-    ['Residence', user.residence], ...(user.residence === 'Hostel' ? [['Hostel room', user.hostelRoom]] : []),
-    ['Mobile', mobileText(user.mobile)], ['College email', user.email, 'wide'],
+    { title: 'Academic', rows: [
+      ['Register no.', user.registerNo], ['Department', user.department], ['Programme', user.programme],
+      ['Year & section', joinParts(yearLabel(user.year), user.section && `Section ${user.section}`)], ['Batch', user.batch],
+    ] },
+    { title: 'Contact & residence', rows: [
+      ['Mobile', mobileText(user.mobile)], ['Email', user.email],
+      ['Residence', user.residence === 'Hostel' ? joinParts('Hostel', user.hostelRoom || 'room not added') : user.residence],
+    ] },
   ]
 }
 
@@ -65,20 +75,24 @@ export default function ProfilePage({ api, user, setUser, dataVersion, onLogout 
         <div className="id-card-body">
           <Avatar user={user} className="profile-photo" />
           <div className="id-identity">
-            <div className="tag-row">
-              <span className="role-badge"><ShieldCheck />{staff ? 'Lost & Found staff' : 'Verified student'}</span>
-              {user.registerNo && <span className="ref-chip">{user.registerNo}</span>}
-            </div>
             <h1>{user.name}</h1>
             <p>{subtitle || 'Add your details so staff can verify you quickly.'}</p>
+            <span className="role-badge"><ShieldCheck />{staff ? 'Lost & Found staff' : 'Verified student'}</span>
           </div>
         </div>
 
-        <dl className="id-fields">
-          {cardFields(user).map(([label, value, wide]) => (
-            <div key={label} className={wide ? 'wide' : ''}><dt>{label}</dt><dd className={value ? '' : 'missing'}>{value || 'Not added'}</dd></div>
+        <div className="id-sections">
+          {cardSections(user).map((section) => (
+            <div className="id-section" key={section.title}>
+              <h2>{section.title}</h2>
+              <dl className="kv-list">
+                {section.rows.map(([label, value]) => (
+                  <div key={label}><dt>{label}</dt><dd className={value ? '' : 'missing'}>{value || 'Not added'}</dd></div>
+                ))}
+              </dl>
+            </div>
           ))}
-        </dl>
+        </div>
       </section>
 
       <div className="profile-actions">

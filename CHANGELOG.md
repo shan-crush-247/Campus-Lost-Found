@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.8.1 - 2026-12-23
+- Made the profile ID card compact: details are grouped (Academic / Contact & residence for students, Role / Office & contact for staff) into label-and-value rows with dividers instead of boxes. Year and section, and residence and hostel room, share a row. The photo and header are smaller on phones, and the groups sit side by side on wide screens.
+
 ## 0.8.0 - 2026-12-23
 - Replaced every native dropdown (admin status updates and filters, Browse filters, report category, profile department/programme/year) with a custom styled Select. It has coloured status dots, one-line meanings, a check on the selected option and keyboard support (arrows, Home/End, Enter, Esc, type-to-jump). It opens upward when there's no room below and isn't clipped by scrolling panels.
 - My profile is now a digital ID card that shows every detail: a Student ID with register number, department, programme, year, batch, section, residence, hostel room, mobile and email, or a Staff ID with staff ID, designation, department, staff type, office location, office hours, extension, year joined, mobile and email.

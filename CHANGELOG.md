@@ -2,7 +2,7 @@
 
 ## 0.7.0 - 2026-12-23
 - Added student and staff profiles: photo, register / staff number, mobile, department, programme, year, batch, section and residence (designation for staff). They're shown on a redesigned My profile page with a completion meter, and edited in an Edit profile form with photo upload (cropped and resized before upload).
-- Added the PATCH /api/me endpoint and new User columns (run ). Validation is shared by the server and demo mode: Indian mobile numbers, batch years, unique register numbers.
+- Added the PATCH /api/me endpoint and new User columns (run `npm run prisma:migrate` to add them to an existing database). Validation is shared by the server and demo mode: Indian mobile numbers, batch years, unique register numbers.
 - Staff now see the claimant's photo, register number, course, year, section and mobile when reviewing ownership claims.
 - Replaced the admin All reports table, which scrolled sideways on phones, with compact rows that keep a preview and a status selector and wrap on small screens. The admin tabs now fit on phone screens too.
 

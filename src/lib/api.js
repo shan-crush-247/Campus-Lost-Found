@@ -39,6 +39,12 @@ const remoteApi = {
     return user
   },
   async logout() { setToken(null) },
+  updateProfile(fields, photo) {
+    const form = new FormData()
+    Object.entries(fields).forEach(([key, value]) => form.append(key, value ?? ''))
+    if (photo) form.append('photo', photo, 'profile.jpg')
+    return request('/me', { method: 'PATCH', form })
+  },
   stats: () => request('/stats'),
   listItems: () => request('/items'),
   getItem: (id) => request(`/items/${id}`),

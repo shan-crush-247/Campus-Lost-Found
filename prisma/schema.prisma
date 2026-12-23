@@ -31,6 +31,17 @@ model User {
   email         String         @unique
   passwordHash  String
   role          String         @default("STUDENT")
+  // Profile (all optional; students fill academic fields, staff fill designation)
+  photoUrl      String?
+  registerNo    String?        @unique
+  mobile        String?
+  department    String?
+  programme     String?
+  year          Int?
+  batch         String?
+  section       String?
+  residence     String?
+  designation   String?
   items         Item[]
   claims        Claim[]
   notifications Notification[]

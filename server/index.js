@@ -12,6 +12,7 @@ import { PrismaClient } from '@prisma/client'
 import { PrismaPg } from '@prisma/adapter-pg'
 import pg from 'pg'
 import { findMatches, OPEN_STATUSES } from '../src/lib/matching.js'
+import { PROFILE_FIELDS, validateProfile } from '../src/lib/profile.js'
 
 const COLLEGE_DOMAIN = '@valluvar.ac.in'
 const JWT_SECRET = process.env.JWT_SECRET || 'development-secret'
@@ -44,7 +45,12 @@ class HttpError extends Error {
   constructor(status, message) { super(message); this.status = status }
 }
 
-const publicUser = (u) => ({ id: u.id, name: u.name, email: u.email, role: u.role })
+const publicUser = (u) => ({
+  id: u.id, name: u.name, email: u.email, role: u.role, photoUrl: u.photoUrl ?? null,
+  ...Object.fromEntries(PROFILE_FIELDS.map((f) => [f, u[f] ?? null])),
+})
+// What staff see about a claimant when verifying ownership.
+const claimantSelect = { id: true, name: true, email: true, photoUrl: true, registerNo: true, mobile: true, department: true, programme: true, year: true, section: true }
 const sign = (u) => jwt.sign({ id: u.id, role: u.role }, JWT_SECRET, { expiresIn: '7d' })
 const itemInclude = { reporter: { select: { id: true, name: true } } }
 
@@ -262,6 +268,29 @@ app.post('/api/items/:id/claims', authRequired, async (req, res) => {
 
 // ---------- current user ----------
 
+const removeUpload = (url) => (url?.startsWith('/uploads/') ? unlink(path.join(uploadDir, path.basename(url))).catch(() => {}) : null)
+
+// Update the signed-in user's profile. Multipart: text fields + optional 'photo'; removePhoto=true clears it.
+app.patch('/api/me', authRequired, upload.single('photo'), async (req, res) => {
+  const { data, error } = validateProfile(req.body)
+  if (error) throw new HttpError(400, error)
+  const current = await prisma.user.findUnique({ where: { id: req.user.id } })
+  if (!current) throw new HttpError(401, 'Account no longer exists')
+  const newPhoto = req.file ? `/uploads/${req.file.filename}` : null
+  if (newPhoto) data.photoUrl = newPhoto
+  else if (req.body.removePhoto === 'true') data.photoUrl = null
+  let user
+  try {
+    user = await prisma.user.update({ where: { id: current.id }, data })
+  } catch (err) {
+    await removeUpload(newPhoto)
+    if (err.code === 'P2002') throw new HttpError(409, 'That register / staff number is already used by another account')
+    throw err
+  }
+  if ('photoUrl' in data && current.photoUrl !== data.photoUrl) await removeUpload(current.photoUrl)
+  res.json(publicUser(user))
+})
+
 app.get('/api/me/items', authRequired, async (req, res) => {
   res.json(await prisma.item.findMany({ where: { reporterId: req.user.id }, include: itemInclude, orderBy: { createdAt: 'desc' } }))
 })
@@ -286,7 +315,7 @@ app.get('/api/admin/claims', authRequired, adminRequired, async (req, res) => {
   const status = req.query.status
   res.json(await prisma.claim.findMany({
     where: status && status !== 'ALL' ? { status } : {},
-    include: { item: { include: itemInclude }, claimant: { select: { id: true, name: true, email: true } } },
+    include: { item: { include: itemInclude }, claimant: { select: claimantSelect } },
     orderBy: { createdAt: 'desc' },
   }))
 })

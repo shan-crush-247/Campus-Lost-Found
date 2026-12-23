@@ -4,7 +4,7 @@ import {
   AlertCircle, AlertTriangle, Backpack, BookOpen, CalendarDays, FileText, IdCard, KeyRound, Laptop, Loader2, MapPin, Package, Sparkles, Wallet,
 } from 'lucide-react'
 import { imageSrc } from './lib/api.js'
-import { formatDate, slug, STATUS_LABELS, typeLabel } from './lib/format.js'
+import { formatDate, initials, slug, STATUS_LABELS, typeLabel } from './lib/format.js'
 
 const CATEGORY_ICONS = {
   Electronics: Laptop, Accessories: Wallet, 'ID Cards': IdCard, Books: BookOpen,
@@ -14,6 +14,14 @@ const CATEGORY_ICONS = {
 export function CategoryIcon({ category, ...props }) {
   const Icon = CATEGORY_ICONS[category] || Package
   return <Icon {...props} />
+}
+
+export function Avatar({ user, className = '' }) {
+  return (
+    <span className={`avatar ${className}`}>
+      {user?.photoUrl ? <img src={imageSrc(user.photoUrl)} alt="" /> : initials(user?.name)}
+    </span>
+  )
 }
 
 export function StatusPill({ status }) {

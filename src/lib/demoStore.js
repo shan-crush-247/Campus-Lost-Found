@@ -1,8 +1,16 @@
 // Browser-only implementation of the API, used when the server/database is not running.
 // It mirrors server/index.js so the whole workflow can be demonstrated offline.
 import { findMatches, OPEN_STATUSES } from './matching.js'
+import { PROFILE_FIELDS, validateProfile } from './profile.js'
 
 const KEY = 'campus-lost-found-demo-v2'
+
+// Sample profiles for the demo accounts. Also merged into older saved demo data that predates profiles.
+const SEED_PROFILES = {
+  'u-admin': { registerNo: 'VCSM-STF-014', mobile: '9876500014', department: 'Administration', designation: 'Lost & Found Coordinator' },
+  'u-arun': { registerNo: '23UCS104', mobile: '9876543210', department: 'Computer Science', programme: 'B.Sc', year: 2, batch: '2023–2026', section: 'A', residence: 'Day scholar' },
+  'u-priya': { registerNo: '22UCA057', mobile: '9123456780', department: 'Computer Applications', programme: 'BCA', year: 3, batch: '2022–2025', section: 'B', residence: 'Hostel' },
+}
 const COLLEGE_DOMAIN = '@valluvar.ac.in'
 
 const day = (offset) => new Date(Date.now() - offset * 86_400_000).toISOString()
@@ -10,9 +18,9 @@ const uid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() +
 
 function seed() {
   const users = [
-    { id: 'u-admin', name: 'Lost & Found Office', email: 'admin@valluvar.ac.in', password: 'admin1234', role: 'ADMIN' },
-    { id: 'u-arun', name: 'Arun Kumar', email: 'arun.kumar@valluvar.ac.in', password: 'student123', role: 'STUDENT' },
-    { id: 'u-priya', name: 'Priya Devi', email: 'priya.devi@valluvar.ac.in', password: 'student123', role: 'STUDENT' },
+    { id: 'u-admin', name: 'Lost & Found Office', email: 'admin@valluvar.ac.in', password: 'admin1234', role: 'ADMIN', ...SEED_PROFILES['u-admin'] },
+    { id: 'u-arun', name: 'Arun Kumar', email: 'arun.kumar@valluvar.ac.in', password: 'student123', role: 'STUDENT', ...SEED_PROFILES['u-arun'] },
+    { id: 'u-priya', name: 'Priya Devi', email: 'priya.devi@valluvar.ac.in', password: 'student123', role: 'STUDENT', ...SEED_PROFILES['u-priya'] },
   ]
   const raw = [
     ['i1', 'Black Dell Laptop', 'Electronics', 'LOST', 'Central Library', 'Black Dell Inspiron with a Valluvar College sticker on the lid.', 'SEARCHING', 'u-arun', 1],
@@ -41,7 +49,10 @@ function seed() {
 function load() {
   try {
     const data = JSON.parse(localStorage.getItem(KEY))
-    if (data?.users) return data
+    if (data?.users) {
+      data.users.forEach((u) => { if (SEED_PROFILES[u.id] && u.registerNo === undefined) Object.assign(u, SEED_PROFILES[u.id]) })
+      return data
+    }
   } catch { /* fall through to seed */ }
   return seed()
 }
@@ -52,7 +63,14 @@ const save = () => {
 }
 
 const fail = (message) => { throw new Error(message) }
-const publicUser = (u) => ({ id: u.id, name: u.name, email: u.email, role: u.role })
+const publicUser = (u) => ({
+  id: u.id, name: u.name, email: u.email, role: u.role, photoUrl: u.photoUrl ?? null,
+  ...Object.fromEntries(PROFILE_FIELDS.map((f) => [f, u[f] ?? null])),
+})
+const claimantView = (u) => u && {
+  id: u.id, name: u.name, email: u.email, photoUrl: u.photoUrl ?? null, registerNo: u.registerNo ?? null, mobile: u.mobile ?? null,
+  department: u.department ?? null, programme: u.programme ?? null, year: u.year ?? null, section: u.section ?? null,
+}
 const withReporter = (item) => {
   const reporter = db.users.find((u) => u.id === item.reporterId)
   return { ...item, reporter: reporter ? { id: reporter.id, name: reporter.name } : null }
@@ -130,6 +148,19 @@ export const demoApi = {
     return publicUser(user)
   },
   async logout() { db.session = null; save() },
+  async updateProfile(fields, photo) {
+    const user = current()
+    const { data, error } = validateProfile(fields)
+    if (error) fail(error)
+    if (data.registerNo && db.users.some((u) => u.id !== user.id && u.registerNo === data.registerNo)) {
+      fail('That register / staff number is already used by another account')
+    }
+    if (photo) data.photoUrl = await readFile(photo)
+    else if (fields.removePhoto) data.photoUrl = null
+    Object.assign(user, data)
+    save()
+    return publicUser(user)
+  },
 
   async stats() {
     return {
@@ -216,7 +247,7 @@ export const demoApi = {
     requireAdmin()
     return [...db.claims].reverse().map((c) => {
       const claimant = db.users.find((u) => u.id === c.claimantId)
-      return { ...c, item: withReporter(findItem(c.itemId)), claimant: claimant && { id: claimant.id, name: claimant.name, email: claimant.email } }
+      return { ...c, item: withReporter(findItem(c.itemId)), claimant: claimantView(claimant) }
     })
   },
   async reviewClaim(id, status, note) {

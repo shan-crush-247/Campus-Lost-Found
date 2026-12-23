@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import {
-  Bell, CheckCircle2, ClipboardList, KeyRound, LayoutDashboard, LayoutGrid, LogOut, Moon, PackageSearch, Plus, Search,
-  ShieldCheck, Sparkles, Sun, X,
+  Bell, CheckCircle2, KeyRound, LayoutDashboard, LayoutGrid, LogOut, Moon, PackageSearch, Plus, Search,
+  ShieldCheck, Sparkles, Sun, UserRound, X,
 } from 'lucide-react'
 import { connect } from './lib/api.js'
-import { initials, timeAgo } from './lib/format.js'
-import { Loading } from './components.jsx'
+import { timeAgo } from './lib/format.js'
+import { Avatar, Loading } from './components.jsx'
 import HomePage from './pages/HomePage.jsx'
 import BrowsePage from './pages/BrowsePage.jsx'
 import ReportPage from './pages/ReportPage.jsx'
@@ -20,7 +20,7 @@ const NOTIFICATION_ICONS = { MATCH: Sparkles, CLAIM: KeyRound, INFO: PackageSear
 const THEME_KEY = 'campus-lost-found-theme'
 const readTheme = () => { try { return localStorage.getItem(THEME_KEY) || 'dark' } catch { return 'dark' } }
 
-const PAGE_TITLES = { '/': 'Dashboard', '/browse': 'Browse items', '/report': 'Report an item', '/profile': 'My activity', '/admin': 'Administration' }
+const PAGE_TITLES = { '/': 'Dashboard', '/browse': 'Browse items', '/report': 'Report an item', '/profile': 'My profile', '/admin': 'Administration' }
 
 function App() {
   const [theme, setTheme] = useState(readTheme)
@@ -117,7 +117,7 @@ function App() {
   const navLinks = [
     { to: '/', label: 'Dashboard', short: 'Home', icon: LayoutGrid, end: true },
     { to: '/browse', label: 'Browse items', short: 'Browse', icon: Search },
-    { to: '/profile', label: 'My activity', short: 'Activity', icon: ClipboardList },
+    { to: '/profile', label: 'My profile', short: 'Profile', icon: UserRound },
     ...(isAdmin ? [{ to: '/admin', label: 'Administration', short: 'Admin', icon: LayoutDashboard }] : []),
   ]
 
@@ -143,7 +143,7 @@ function App() {
           <span>Hand it to the Lost & Found office and report it here so the owner gets notified.</span>
         </div>
         <div className="side-user">
-          <div className="avatar">{initials(user.name)}</div>
+          <Avatar user={user} />
           <div className="side-user-text"><strong>{user.name}</strong><span>{isAdmin ? 'Staff admin' : 'Student'}</span></div>
           <button className="icon-button" onClick={logout} aria-label="Sign out"><LogOut /></button>
         </div>
@@ -162,7 +162,7 @@ function App() {
             <button className="icon-button notification-button" onClick={() => setNotificationsOpen(!notificationsOpen)} aria-label={`Notifications, ${unread} unread`}>
               <Bell />{unread > 0 && <span className="badge">{unread > 9 ? '9+' : unread}</span>}
             </button>
-            <button className="avatar mobile-only" onClick={() => navigate('/profile')} aria-label="My activity">{initials(user.name)}</button>
+            <button className="avatar-button mobile-only" onClick={() => navigate('/profile')} aria-label="My profile"><Avatar user={user} /></button>
             {notificationsOpen && (
               <div className="notification-popover">
                 <div className="popover-head">

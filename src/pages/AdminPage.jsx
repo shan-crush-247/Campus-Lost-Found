@@ -1,9 +1,10 @@
 import { useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Box, CheckCircle2, ClipboardCheck, KeyRound, PackageSearch, Search, X } from 'lucide-react'
-import { CLAIM_LABELS, formatDate, STATUS_LABELS, typeLabel } from '../lib/format.js'
+import { CLAIM_LABELS, formatDate, reference, slug, STATUS_LABELS, typeLabel } from '../lib/format.js'
+import { yearLabel } from '../lib/profile.js'
 import { useLoad } from '../lib/useLoad.js'
-import { ErrorBox, Loading, Notice, StatusPill, TypeTag } from '../components.jsx'
+import { Avatar, CategoryIcon, ErrorBox, Loading, Notice, StatusPill, TypeTag } from '../components.jsx'
 
 const TABS = [
   { key: 'claims', label: 'Ownership claims', icon: KeyRound },
@@ -127,7 +128,15 @@ function ClaimList({ claims, onReview }) {
                 <div className="tag-row"><span className={`status-pill claim-${claim.status.toLowerCase()}`}>{CLAIM_LABELS[claim.status]}</span><span className="muted">{formatDate(claim.createdAt)}</span></div>
                 <Link to={`/item/${claim.itemId}`}><h3>{claim.item?.title}</h3></Link>
                 <span className="muted">Found at {claim.item?.location}. Finder's description: {claim.item?.description}</span>
-                <blockquote><strong>{claim.claimant?.name}</strong> ({claim.claimant?.email}) says: {claim.evidence}</blockquote>
+                <div className="claimant">
+                  <Avatar user={claim.claimant} />
+                  <div>
+                    <strong>{claim.claimant?.name}</strong>
+                    <span>{[claim.claimant?.registerNo, claim.claimant?.programme && claim.claimant?.department ? `${claim.claimant.programme} ${claim.claimant.department}` : claim.claimant?.department, yearLabel(claim.claimant?.year), claim.claimant?.section && `Sec ${claim.claimant.section}`].filter(Boolean).join(' · ') || 'Profile not completed'}</span>
+                    <span>{claim.claimant?.email}{claim.claimant?.mobile ? ` · +91 ${claim.claimant.mobile}` : ''}</span>
+                  </div>
+                </div>
+                <blockquote><strong>Proof of ownership:</strong> {claim.evidence}</blockquote>
                 {claim.reviewNote && <span className="muted">Note: {claim.reviewNote}</span>}
               </div>
               {claim.status === 'PENDING' && (
@@ -165,27 +174,25 @@ function ItemTable({ items, filter, onFilter, onStatus }) {
       </div>
       <p className="result-count">{shown.length} {shown.length === 1 ? 'report' : 'reports'}</p>
       {shown.length === 0 ? <div className="empty-state compact"><p>No reports match these filters.</p></div> : (
-      <div className="table-wrap">
-        <table className="admin-table">
-          <thead><tr><th>Item</th><th>Type</th><th>Location</th><th>Reported by</th><th>Submitted</th><th>Status</th><th>Update</th></tr></thead>
-          <tbody>
-            {shown.map((item) => (
-              <tr key={item.id}>
-                <td><Link to={`/item/${item.id}`}>{item.title}</Link><small>{item.category}</small></td>
-                <td>{typeLabel(item.type)}</td>
-                <td>{item.location}</td>
-                <td>{item.reporter?.name || '–'}</td>
-                <td>{formatDate(item.createdAt)}</td>
-                <td><StatusPill status={item.status} /></td>
-                <td>
-                  <select value={item.status} onChange={(e) => onStatus(item, e.target.value)} aria-label={`Status for ${item.title}`}>
-                    {Object.entries(STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-                  </select>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div className="report-rows">
+        {shown.map((item) => (
+          <div className={`report-row cat-${slug(item.category)}`} key={item.id}>
+            <Link to={`/item/${item.id}`} className="report-preview">
+              <div className="row-thumb"><CategoryIcon category={item.category} /></div>
+              <div className="row-main">
+                <strong>{item.title}</strong>
+                <span><b className={`type-dot ${item.type.toLowerCase()}`}>{typeLabel(item.type)}</b> · {item.category} · {item.location}</span>
+                <span>By {item.reporter?.name || 'unknown'} · submitted {formatDate(item.createdAt)} · {reference(item.id)}</span>
+              </div>
+            </Link>
+            <div className="report-status">
+              <StatusPill status={item.status} />
+              <select value={item.status} onChange={(e) => onStatus(item, e.target.value)} aria-label={`Update status for ${item.title}`}>
+                {Object.entries(STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+              </select>
+            </div>
+          </div>
+        ))}
       </div>
       )}
     </>

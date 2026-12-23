@@ -13,6 +13,7 @@ Progressive web application for reporting, searching, matching, claiming, and ad
 - **Notifications**: users are alerted to possible matches, new claims (staff), claim decisions and status changes.
 - **Ownership verification**: owners submit proof on a found item, and staff approve or reject it.
 - **Admin dashboard**: review claims, verify found reports, and update any item's status (Open → Ready for collection → Returned / Closed).
+- **Student profiles**: photo, register number, mobile, department, programme, year, batch, section and residence, which staff use to verify claimants.
 - **Recovery history**: a timeline of every status change on each item.
 
 ## Item lifecycle

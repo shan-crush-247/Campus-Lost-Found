@@ -1,0 +1,43 @@
+# Changelog
+
+## 0.5.0 - 2026-12-23
+- Replaced the top pill menu and bottom dock with a fixed sidebar on desktop (Dashboard, Browse items, My activity, Administration, user card with sign out) and a 4-tab bottom bar on mobile.
+- Moved "Report item" out of the menus into a floating action button: a labelled pill on desktop and a round "+" above the tab bar on mobile. It pops in on every screen, then bobs and pulses, and is hidden on the report page itself.
+- Replaced the Home hero with a dashboard: greeting with date and search, 4 personal stat tiles (open reports, possible matches, claims in review, unread alerts), a "ready to collect" alert, "Matches for you", recent reports, a campus overview (total plus a status bar with legend), and category shortcuts.
+- Status bar colours were checked with the palette validator for both themes.
+
+## 0.4.0 - 2026-12-23
+- The app now opens on a full-screen sign-in page. Home, Browse, the top menu bar and the bottom dock appear only after login.
+- Used the campus photo from Reference as the app background: sharp on the sign-in screen, blurred and tinted behind the signed-in pages.
+- Redesigned sign-in and registration as a split screen with a feature list and Sign in/Register tabs.
+- The bottom dock now shows on every screen size. Its Report button pops in on each new screen, then floats and pulses.
+- Added an entrance animation and a repeating shine to the "Report" buttons on Home and Browse.
+- Added a time-based greeting and personal activity chips (open reports, claims in review, ready to collect) on Home.
+- Added fade-up page transitions and staggered card entrances, with reduced motion respected.
+- Added a Sign out option to the mobile menu.
+
+## 0.3.0 - 2026-12-23
+- Redesigned the UI with a dark theme by default and a light/dark toggle. The light theme uses a tinted background instead of plain white.
+- Added glass-effect cards over a gradient background, new fonts (Plus Jakarta Sans and Space Grotesk) and glowing gradient buttons.
+- Added a colour gradient and icon for each category on item cards, category tiles and the item detail page.
+- Rebuilt the home page with a hero search bar, a framed campus banner with floating chips, coloured stat cards, category quick-filter tiles and a "how it works" section.
+- Added a floating bottom navigation bar on mobile and pill-style desktop navigation.
+
+## 0.2.0 - 2026-12-23
+- Added sign-in and registration screens restricted to @valluvar.ac.in addresses, with a staff (admin) role set through ADMIN_EMAILS.
+- Added smart matching that compares category, description keywords, location and date, and shows scored suggestions on each item.
+- Added automatic notifications for possible matches, new claims, claim decisions and status changes, with an unread badge and mark-as-read.
+- Added the ownership claim flow: owners submit proof, and staff approve or reject it.
+- Added the admin dashboard to review claims, verify found reports and update any item's status.
+- Added a recovery history timeline for every item.
+- Added real image uploads on the server and category/status filters on Browse.
+- Added a browser demo mode that runs the full workflow when the API server is unavailable.
+- Extended the database schema with claim statuses, item history and notification links.
+
+## 0.1.0 - 2026-12-23
+- Created the React PWA for Valluvar College Lost & Found.
+- Added responsive campus-themed home, search, item reporting, item details, and profile screens.
+- Added local report creation and browser image previews.
+- Added PWA manifest and offline service worker configuration.
+- Added Express and Prisma/PostgreSQL server foundation with college-email registration and JWT authentication.
+- Added notification and claim workflow foundations.

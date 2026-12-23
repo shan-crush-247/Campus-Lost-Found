@@ -1,0 +1,94 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ItemType {
+  LOST
+  FOUND
+}
+
+enum ItemStatus {
+  SEARCHING
+  PENDING_REVIEW
+  CLAIMED
+  RECOVERED
+  CLOSED
+}
+
+enum ClaimStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model User {
+  id            String         @id @default(cuid())
+  name          String
+  email         String         @unique
+  passwordHash  String
+  role          String         @default("STUDENT")
+  items         Item[]
+  claims        Claim[]
+  notifications Notification[]
+  createdAt     DateTime       @default(now())
+}
+
+model Item {
+  id            String         @id @default(cuid())
+  title         String
+  category      String
+  type          ItemType
+  location      String
+  description   String
+  date          DateTime
+  status        ItemStatus     @default(SEARCHING)
+  imageUrl      String?
+  reporterId    String
+  reporter      User           @relation(fields: [reporterId], references: [id])
+  claims        Claim[]
+  events        ItemEvent[]
+  notifications Notification[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+}
+
+model Claim {
+  id         String      @id @default(cuid())
+  itemId     String
+  item       Item        @relation(fields: [itemId], references: [id])
+  claimantId String
+  claimant   User        @relation(fields: [claimantId], references: [id])
+  evidence   String
+  status     ClaimStatus @default(PENDING)
+  reviewNote String?
+  createdAt  DateTime    @default(now())
+  reviewedAt DateTime?
+}
+
+// Recovery history: one row per status change of an item.
+model ItemEvent {
+  id        String     @id @default(cuid())
+  itemId    String
+  item      Item       @relation(fields: [itemId], references: [id])
+  status    ItemStatus
+  note      String
+  actorId   String?
+  createdAt DateTime   @default(now())
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  itemId    String?
+  item      Item?    @relation(fields: [itemId], references: [id])
+  type      String   @default("INFO")
+  title     String
+  message   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}

@@ -8,7 +8,24 @@ export const STATUS_LABELS = {
   CLOSED: 'Closed',
 }
 
-export const CLAIM_LABELS = { PENDING: 'Under review', APPROVED: 'Approved', REJECTED: 'Not approved' }
+const STATUS_HINTS = {
+  SEARCHING: 'Listed and open to matching and claims',
+  PENDING_REVIEW: 'Waiting for staff to check the report',
+  CLAIMED: 'Owner verified, waiting at the office',
+  RECOVERED: 'Handed back to the owner',
+  CLOSED: 'Cancelled, rejected or no longer active',
+}
+
+// Options for the custom <Select>: status with coloured dots and a one-line meaning.
+export const STATUS_OPTIONS = Object.entries(STATUS_LABELS).map(([value, label]) => ({ value, label, hint: STATUS_HINTS[value], dot: `st-${value.toLowerCase()}` }))
+export const TYPE_OPTIONS = [
+  { value: 'ALL', label: 'Lost & found' },
+  { value: 'LOST', label: 'Lost', dot: 'dot-lost' },
+  { value: 'FOUND', label: 'Found', dot: 'dot-found' },
+]
+export const toOptions = (values, label = (v) => v) => values.map((v) => ({ value: v, label: label(v) }))
+
+export const CLAIM_LABELS ={ PENDING: 'Under review', APPROVED: 'Approved', REJECTED: 'Not approved' }
 
 export const typeLabel = (type) => (type === 'LOST' ? 'Lost' : 'Found')
 
@@ -30,6 +47,7 @@ export function timeAgo(value) {
   return formatDate(value)
 }
 
-export const initials = (name = '') => name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join('') || '?'
+// First letters of the first two words that start with a letter ("Lost & Found Office" -> "LF").
+export const initials = (name = '') => name.split(/\s+/).filter((w) => /^\p{L}/u.test(w)).slice(0, 2).map((w) => w[0].toUpperCase()).join('') || '?'
 
 export const slug = (text) => text.toLowerCase().replace(/[^a-z]+/g, '-')

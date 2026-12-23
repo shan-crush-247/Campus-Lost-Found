@@ -2,8 +2,8 @@ import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Search } from 'lucide-react'
 import { useLoad } from '../lib/useLoad.js'
-import { CATEGORIES, STATUS_LABELS } from '../lib/format.js'
-import { ErrorBox, ItemCard, Loading } from '../components.jsx'
+import { CATEGORIES, STATUS_OPTIONS, toOptions, TYPE_OPTIONS } from '../lib/format.js'
+import { ErrorBox, ItemCard, Loading, Select } from '../components.jsx'
 
 export default function BrowsePage({ api, dataVersion }) {
   const [params, setParams] = useSearchParams()
@@ -36,15 +36,9 @@ export default function BrowsePage({ api, dataVersion }) {
       <div className="page-head"><div><span>Campus directory</span><h1>Browse Items</h1></div></div>
       <div className="filter-bar">
         <label className="search-box"><Search /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search name, description or location" aria-label="Search items" /></label>
-        <select value={type} onChange={(e) => setFilter('type', e.target.value, 'ALL')} aria-label="Report type">
-          <option value="ALL">Lost & found</option><option value="LOST">Lost</option><option value="FOUND">Found</option>
-        </select>
-        <select value={category} onChange={(e) => setFilter('category', e.target.value, 'All')} aria-label="Category">
-          <option value="All">All categories</option>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}
-        </select>
-        <select value={status} onChange={(e) => setFilter('status', e.target.value, 'ALL')} aria-label="Status">
-          <option value="ALL">Any status</option>{Object.entries(STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-        </select>
+        <Select value={type} onChange={(v) => setFilter('type', v, 'ALL')} options={TYPE_OPTIONS} ariaLabel="Report type" />
+        <Select value={category} onChange={(v) => setFilter('category', v, 'All')} options={[{ value: 'All', label: 'All categories' }, ...toOptions(CATEGORIES)]} ariaLabel="Category" />
+        <Select value={status} onChange={(v) => setFilter('status', v, 'ALL')} options={[{ value: 'ALL', label: 'Any status' }, ...STATUS_OPTIONS]} ariaLabel="Status" />
       </div>
       {items.loading && !items.data ? <Loading /> : items.error ? <ErrorBox message={items.error} onRetry={items.reload} /> : filtered.length ? (
         <>

@@ -1,10 +1,10 @@
 import { useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Box, CheckCircle2, ClipboardCheck, KeyRound, PackageSearch, Search, X } from 'lucide-react'
-import { CLAIM_LABELS, formatDate, reference, slug, STATUS_LABELS, typeLabel } from '../lib/format.js'
+import { CLAIM_LABELS, formatDate, reference, slug, STATUS_LABELS, STATUS_OPTIONS, TYPE_OPTIONS, typeLabel } from '../lib/format.js'
 import { yearLabel } from '../lib/profile.js'
 import { useLoad } from '../lib/useLoad.js'
-import { Avatar, CategoryIcon, ErrorBox, Loading, Notice, StatusPill, TypeTag } from '../components.jsx'
+import { Avatar, CategoryIcon, ErrorBox, Loading, Notice, Select, TypeTag } from '../components.jsx'
 
 const TABS = [
   { key: 'claims', label: 'Ownership claims', icon: KeyRound },
@@ -165,12 +165,8 @@ function ItemTable({ items, filter, onFilter, onStatus }) {
     <>
       <div className="filter-bar">
         <label className="search-box"><Search /><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Filter by item, place or reporter" aria-label="Filter reports" /></label>
-        <select value={filter.type} onChange={(e) => onFilter({ ...filter, type: e.target.value })} aria-label="Report type">
-          <option value="ALL">Lost & found</option><option value="LOST">Lost</option><option value="FOUND">Found</option>
-        </select>
-        <select value={filter.status} onChange={(e) => onFilter({ ...filter, status: e.target.value })} aria-label="Status">
-          <option value="ALL">Any status</option>{Object.entries(STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-        </select>
+        <Select value={filter.type} onChange={(type) => onFilter({ ...filter, type })} options={TYPE_OPTIONS} ariaLabel="Report type" />
+        <Select value={filter.status} onChange={(status) => onFilter({ ...filter, status })} options={[{ value: 'ALL', label: 'Any status' }, ...STATUS_OPTIONS]} ariaLabel="Status" />
       </div>
       <p className="result-count">{shown.length} {shown.length === 1 ? 'report' : 'reports'}</p>
       {shown.length === 0 ? <div className="empty-state compact"><p>No reports match these filters.</p></div> : (
@@ -186,10 +182,8 @@ function ItemTable({ items, filter, onFilter, onStatus }) {
               </div>
             </Link>
             <div className="report-status">
-              <StatusPill status={item.status} />
-              <select value={item.status} onChange={(e) => onStatus(item, e.target.value)} aria-label={`Update status for ${item.title}`}>
-                {Object.entries(STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-              </select>
+              <span className="report-status-label">Status</span>
+              <Select value={item.status} onChange={(status) => onStatus(item, status)} options={STATUS_OPTIONS} ariaLabel={`Update status for ${item.title}`} size="sm" className="status-select" />
             </div>
           </div>
         ))}

@@ -7,9 +7,9 @@ const KEY = 'campus-lost-found-demo-v2'
 
 // Sample profiles for the demo accounts. Also merged into older saved demo data that predates profiles.
 const SEED_PROFILES = {
-  'u-admin': { registerNo: 'VCSM-STF-014', mobile: '9876500014', department: 'Administration', designation: 'Lost & Found Coordinator' },
+  'u-admin': { registerNo: 'VCSM-STF-014', mobile: '9876500014', department: 'Administration', designation: 'Lost & Found Coordinator', staffType: 'Non-teaching', officeLocation: 'Admin Block, Ground floor – Lost & Found desk', officeHours: 'Mon–Sat, 9:30 am – 4:30 pm', extension: '214', joinedYear: 2016 },
   'u-arun': { registerNo: '23UCS104', mobile: '9876543210', department: 'Computer Science', programme: 'B.Sc', year: 2, batch: '2023–2026', section: 'A', residence: 'Day scholar' },
-  'u-priya': { registerNo: '22UCA057', mobile: '9123456780', department: 'Computer Applications', programme: 'BCA', year: 3, batch: '2022–2025', section: 'B', residence: 'Hostel' },
+  'u-priya': { registerNo: '22UCA057', mobile: '9123456780', department: 'Computer Applications', programme: 'BCA', year: 3, batch: '2022–2025', section: 'B', residence: 'Hostel', hostelRoom: 'Girls hostel, Block C – Room 112' },
 }
 const COLLEGE_DOMAIN = '@valluvar.ac.in'
 
@@ -50,7 +50,7 @@ function load() {
   try {
     const data = JSON.parse(localStorage.getItem(KEY))
     if (data?.users) {
-      data.users.forEach((u) => { if (SEED_PROFILES[u.id] && u.registerNo === undefined) Object.assign(u, SEED_PROFILES[u.id]) })
+      data.users.forEach((u) => Object.entries(SEED_PROFILES[u.id] || {}).forEach(([k, v]) => { if (u[k] === undefined) u[k] = v }))
       return data
     }
   } catch { /* fall through to seed */ }

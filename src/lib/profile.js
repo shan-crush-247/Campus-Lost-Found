@@ -7,11 +7,14 @@ export const DEPARTMENTS = [
 export const PROGRAMMES = ['B.Sc', 'BCA', 'B.Com', 'BBA', 'B.A', 'M.Sc', 'MCA', 'M.Com', 'MBA', 'M.A', 'Ph.D']
 export const YEARS = [1, 2, 3, 4, 5]
 export const RESIDENCES = ['Day scholar', 'Hostel']
+export const STAFF_TYPES = ['Teaching', 'Non-teaching']
 
-export const PROFILE_FIELDS = ['registerNo', 'mobile', 'department', 'programme', 'year', 'batch', 'section', 'residence', 'designation']
+export const STUDENT_FIELDS = ['registerNo', 'mobile', 'department', 'programme', 'year', 'batch', 'section', 'residence', 'hostelRoom']
+export const STAFF_FIELDS = ['registerNo', 'mobile', 'department', 'designation', 'staffType', 'officeLocation', 'officeHours', 'extension', 'joinedYear']
+export const PROFILE_FIELDS = [...new Set([...STUDENT_FIELDS, ...STAFF_FIELDS])]
 
 const STUDENT_REQUIRED = ['registerNo', 'mobile', 'department', 'programme', 'year', 'batch', 'section']
-const STAFF_REQUIRED = ['registerNo', 'mobile', 'department', 'designation']
+const STAFF_REQUIRED = ['registerNo', 'mobile', 'department', 'designation', 'staffType', 'officeLocation', 'officeHours']
 
 export const requiredFields = (role) => (role === 'ADMIN' ? STAFF_REQUIRED : STUDENT_REQUIRED)
 
@@ -56,8 +59,15 @@ export function validateProfile(input) {
     if (!/^[A-Z0-9]{1,3}$/.test(data.section)) return { error: 'Section should be 1–3 letters or digits, e.g. A' }
   }
   if (data.residence && !RESIDENCES.includes(data.residence)) return { error: 'Choose day scholar or hostel' }
-  for (const field of ['department', 'programme', 'designation']) {
-    if (data[field]) data[field] = String(data[field]).slice(0, 60)
+  if (data.staffType && !STAFF_TYPES.includes(data.staffType)) return { error: 'Choose teaching or non-teaching staff' }
+  if (data.extension && !/^\d{2,6}$/.test(String(data.extension))) return { error: 'Extension should be 2–6 digits' }
+  if (data.joinedYear !== undefined && data.joinedYear !== null) {
+    data.joinedYear = Number(data.joinedYear)
+    const thisYear = new Date().getFullYear()
+    if (!Number.isInteger(data.joinedYear) || data.joinedYear < 1970 || data.joinedYear > thisYear) return { error: `Year joined should be between 1970 and ${thisYear}` }
+  }
+  for (const [field, max] of [['department', 60], ['programme', 60], ['designation', 60], ['officeLocation', 80], ['officeHours', 60], ['hostelRoom', 40]]) {
+    if (data[field]) data[field] = String(data[field]).slice(0, max)
   }
   return { data }
 }

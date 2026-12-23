@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.0 - 2026-12-23
+- Replaced every native dropdown (admin status updates and filters, Browse filters, report category, profile department/programme/year) with a custom styled Select. It has coloured status dots, one-line meanings, a check on the selected option and keyboard support (arrows, Home/End, Enter, Esc, type-to-jump). It opens upward when there's no room below and isn't clipped by scrolling panels.
+- My profile is now a digital ID card that shows every detail: a Student ID with register number, department, programme, year, batch, section, residence, hostel room, mobile and email, or a Staff ID with staff ID, designation, department, staff type, office location, office hours, extension, year joined, mobile and email.
+- Staff now edit staff-specific details (designation, department, staff type, year joined, office location, office hours, extension), grouped into sections. Students can add a hostel room when they choose Hostel.
+- New User columns: staffType, officeLocation, officeHours, extension, joinedYear, hostelRoom (run `npm run prisma:migrate`).
+- Admin report rows no longer show the status twice. Initials skip symbols ("Lost & Found Office" shows LF).
+
 ## 0.7.0 - 2026-12-23
 - Added student and staff profiles: photo, register / staff number, mobile, department, programme, year, batch, section and residence (designation for staff). They're shown on a redesigned My profile page with a completion meter, and edited in an Edit profile form with photo upload (cropped and resized before upload).
 - Added the PATCH /api/me endpoint and new User columns (run `npm run prisma:migrate` to add them to an existing database). Validation is shared by the server and demo mode: Indian mobile numbers, batch years, unique register numbers.

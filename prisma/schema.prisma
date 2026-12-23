@@ -42,6 +42,12 @@ model User {
   section       String?
   residence     String?
   designation   String?
+  staffType     String?
+  officeLocation String?
+  officeHours   String?
+  extension     String?
+  joinedYear    Int?
+  hostelRoom    String?
   items         Item[]
   claims        Claim[]
   notifications Notification[]

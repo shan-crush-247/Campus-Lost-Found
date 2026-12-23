@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ImagePlus, X } from 'lucide-react'
-import { CATEGORIES } from '../lib/format.js'
-import { Notice } from '../components.jsx'
+import { CATEGORIES, toOptions } from '../lib/format.js'
+import { Notice, Select } from '../components.jsx'
 
 const today = () => new Date().toISOString().slice(0, 10)
 
@@ -58,7 +58,7 @@ export default function ReportPage({ api, refresh }) {
         <Notice>{error}</Notice>
         <label>Item name<input required value={form.title} onChange={update('title')} placeholder="e.g. Black Dell laptop" /></label>
         <div className="form-row">
-          <label>Category<select value={form.category} onChange={update('category')}>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select></label>
+          <div className="field"><span className="field-label">Category</span><Select value={form.category} onChange={(category) => setForm({ ...form, category })} options={toOptions(CATEGORIES)} ariaLabel="Category" /></div>
           <label>Date {form.type === 'LOST' ? 'lost' : 'found'}<input required type="date" max={today()} value={form.date} onChange={update('date')} /></label>
         </div>
         <label>Location<input required value={form.location} onChange={update('location')} placeholder="Building, room or area" /></label>

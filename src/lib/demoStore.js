@@ -70,6 +70,19 @@ function changeStatus(item, status, note, actorId) {
   db.events.push({ id: uid(), itemId: item.id, status, note, actorId, createdAt: new Date().toISOString() })
 }
 
+function ownItem(id) {
+  const item = findItem(id)
+  if (item.reporterId !== current().id) fail('Only the person who submitted this report can change it')
+  return item
+}
+
+function withdrawPendingClaims(item, reason) {
+  db.claims.filter((c) => c.itemId === item.id && c.status === 'PENDING').forEach((c) => {
+    Object.assign(c, { status: 'REJECTED', reviewNote: reason, reviewedAt: new Date().toISOString() })
+    notify(c.claimantId, 'Report withdrawn', `"${item.title}" was withdrawn by the reporter, so your claim was closed.`, null, 'CLAIM')
+  })
+}
+
 function notifyMatches(item) {
   const matches = findMatches(item, db.items)
   for (const match of matches) {
@@ -160,6 +173,25 @@ export const demoApi = {
     db.users.filter((u) => u.role === 'ADMIN').forEach((a) => notify(a.id, 'New ownership claim', `A claim was submitted for "${item.title}".`, id, 'CLAIM'))
     save()
     return claim
+  },
+
+  async cancelItem(id) {
+    const item = ownItem(id)
+    if (!OPEN_STATUSES.includes(item.status)) fail('Only open reports can be cancelled')
+    withdrawPendingClaims(item, 'The report was cancelled by the reporter')
+    changeStatus(item, 'CLOSED', 'Cancelled by the reporter', item.reporterId)
+    save()
+    return withReporter(item)
+  },
+  async deleteItem(id) {
+    const item = ownItem(id)
+    if (item.status === 'CLAIMED') fail('This item is waiting for collection by a verified owner, so it cannot be deleted')
+    withdrawPendingClaims(item, 'The report was deleted by the reporter')
+    db.items = db.items.filter((i) => i.id !== id)
+    db.claims = db.claims.filter((c) => c.itemId !== id)
+    db.events = db.events.filter((e) => e.itemId !== id)
+    db.notifications.forEach((n) => { if (n.itemId === id) n.itemId = null })
+    save()
   },
 
   async myItems() {

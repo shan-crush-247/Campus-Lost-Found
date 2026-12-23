@@ -1,15 +1,17 @@
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { ChevronRight, LayoutDashboard, LogOut, ShieldCheck } from 'lucide-react'
 import { CLAIM_LABELS, formatDate, initials, typeLabel } from '../lib/format.js'
 import { useLoad } from '../lib/useLoad.js'
-import { ErrorBox, Loading, StatusPill } from '../components.jsx'
+import { ErrorBox, Loading, Notice, StatusPill } from '../components.jsx'
 
 export default function ProfilePage({ api, user, dataVersion, onLogout }) {
+  const location = useLocation()
   const items = useLoad(() => api.myItems(), [api, user.id, dataVersion])
   const claims = useLoad(() => api.myClaims(), [api, user.id, dataVersion])
 
   return (
     <div className="page narrow-page">
+      <Notice kind="success">{location.state?.notice}</Notice>
       <div className="profile-card">
         <div className="profile-avatar">{initials(user.name)}</div>
         <div className="profile-text">

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0 - 2026-12-23
+- Admin stat tiles are now buttons: Lost reports, Found reports and Returned open the All reports list filtered to match, Claims to review opens the claims queue, and the selected tile is highlighted. The All reports table gained type/status filters plus Reported by and Submitted columns.
+- Item cards are now compact rows (small coloured icon, type, category, title, place, date, status), so far more fit on screen.
+- Redesigned the item detail page: a compact header with a reference number, a Report information panel (submitted by, submitted on, date lost/found, location, category, type, last updated, reference no.), matches, and a dated history.
+- The person who submitted a report can now cancel it (closes it and keeps the history) or delete it permanently, with a confirmation dialog. Pending claims are withdrawn and claimants notified. Items awaiting collection by a verified owner can't be deleted.
+- Fixed stat tiles all showing the same colour.
+
 ## 0.5.1 - 2026-12-23
 - Published the app on GitHub Pages: https://shan-crush-247.github.io/Campus-Lost-Found/
 - Added the `build:pages` and `deploy:pages` scripts. The router and PWA manifest now work under a sub-path, and a 404.html fallback makes deep links work.

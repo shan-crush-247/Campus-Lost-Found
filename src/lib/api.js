@@ -49,6 +49,8 @@ const remoteApi = {
     if (imageFile) form.append('image', imageFile)
     return request('/items', { method: 'POST', form })
   },
+  cancelItem: (id) => request(`/items/${id}/cancel`, { method: 'POST' }),
+  deleteItem: (id) => request(`/items/${id}`, { method: 'DELETE' }),
   claimItem: (id, evidence) => request(`/items/${id}/claims`, { method: 'POST', body: { evidence } }),
   myItems: () => request('/me/items'),
   myClaims: () => request('/me/claims'),

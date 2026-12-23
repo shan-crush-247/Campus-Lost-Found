@@ -5,6 +5,7 @@ import jwt from 'jsonwebtoken'
 import multer from 'multer'
 import { randomUUID } from 'node:crypto'
 import { mkdirSync } from 'node:fs'
+import { unlink } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { PrismaClient } from '@prisma/client'
@@ -202,6 +203,43 @@ app.post('/api/items', authRequired, upload.single('image'), async (req, res) =>
   })
   const matches = await notifyMatches(item)
   res.status(201).json({ item, matches })
+})
+
+// ---------- reporter actions: cancel / delete ----------
+
+async function ownItem(req) {
+  const item = await prisma.item.findUnique({ where: { id: req.params.id } })
+  if (!item) throw new HttpError(404, 'Item not found')
+  if (item.reporterId !== req.user.id) throw new HttpError(403, 'Only the person who submitted this report can change it')
+  return item
+}
+
+async function withdrawPendingClaims(item, reason) {
+  const pending = await prisma.claim.findMany({ where: { itemId: item.id, status: 'PENDING' } })
+  if (!pending.length) return
+  await prisma.claim.updateMany({ where: { id: { in: pending.map((c) => c.id) } }, data: { status: 'REJECTED', reviewNote: reason, reviewedAt: new Date() } })
+  await Promise.all(pending.map((c) => notify(c.claimantId, 'Report withdrawn', `"${item.title}" was withdrawn by the reporter, so your claim was closed.`, null, 'CLAIM')))
+}
+
+app.post('/api/items/:id/cancel', authRequired, async (req, res) => {
+  const item = await ownItem(req)
+  if (!OPEN_STATUSES.includes(item.status)) throw new HttpError(400, 'Only open reports can be cancelled')
+  await withdrawPendingClaims(item, 'The report was cancelled by the reporter')
+  res.json(await changeStatus(item.id, 'CLOSED', 'Cancelled by the reporter', req.user.id))
+})
+
+app.delete('/api/items/:id', authRequired, async (req, res) => {
+  const item = await ownItem(req)
+  if (item.status === 'CLAIMED') throw new HttpError(400, 'This item is waiting for collection by a verified owner, so it cannot be deleted')
+  await withdrawPendingClaims(item, 'The report was deleted by the reporter')
+  await prisma.$transaction([
+    prisma.notification.updateMany({ where: { itemId: item.id }, data: { itemId: null } }),
+    prisma.claim.deleteMany({ where: { itemId: item.id } }),
+    prisma.itemEvent.deleteMany({ where: { itemId: item.id } }),
+    prisma.item.delete({ where: { id: item.id } }),
+  ])
+  if (item.imageUrl?.startsWith('/uploads/')) await unlink(path.join(uploadDir, path.basename(item.imageUrl))).catch(() => {})
+  res.json({ ok: true })
 })
 
 // ---------- claims ----------

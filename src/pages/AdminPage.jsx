@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Box, CheckCircle2, ClipboardCheck, KeyRound, PackageSearch, Search, X } from 'lucide-react'
 import { CLAIM_LABELS, formatDate, STATUS_LABELS, typeLabel } from '../lib/format.js'
@@ -11,8 +11,13 @@ const TABS = [
   { key: 'items', label: 'All reports', icon: Box },
 ]
 
+const ALL_ITEMS = { type: 'ALL', status: 'ALL' }
+
 export default function AdminPage({ api, refresh, dataVersion }) {
   const [tab, setTab] = useState('claims')
+  const [itemFilter, setItemFilter] = useState(ALL_ITEMS)
+  const listRef = useRef(null)
+  const scrollToList = () => requestAnimationFrame(() => listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
   const [message, setMessage] = useState({ kind: '', text: '' })
   const stats = useLoad(() => api.stats(), [api, dataVersion])
   const claims = useLoad(() => api.adminClaims(), [api, dataVersion])
@@ -34,19 +39,38 @@ export default function AdminPage({ api, refresh, dataVersion }) {
   const s = stats.data || {}
   const counts = { claims: pendingClaims.length, verify: toVerify.length }
 
+  // Each stat tile opens the list it counts.
+  const tiles = [
+    { key: 'lost', label: 'Lost reports', value: s.lost, icon: Box, tone: 'violet', hint: 'View all lost reports', open: () => showItems({ type: 'LOST', status: 'ALL' }) },
+    { key: 'found', label: 'Found reports', value: s.found, icon: PackageSearch, tone: 'cyan', hint: 'View all found reports', open: () => showItems({ type: 'FOUND', status: 'ALL' }) },
+    { key: 'claims', label: 'Claims to review', value: s.pendingClaims, icon: KeyRound, tone: 'gold', hint: 'Review ownership proof', open: () => setTab('claims') },
+    { key: 'returned', label: 'Returned', value: s.recovered, icon: CheckCircle2, tone: 'green', hint: 'View returned items', open: () => showItems({ type: 'ALL', status: 'RECOVERED' }) },
+  ]
+  const activeTile = tab === 'claims' ? 'claims'
+    : tab !== 'items' ? null
+      : itemFilter.status === 'RECOVERED' ? 'returned' : itemFilter.type === 'LOST' ? 'lost' : itemFilter.type === 'FOUND' ? 'found' : null
+
+  function showItems(filter) {
+    setItemFilter(filter)
+    setTab('items')
+  }
+
   return (
     <div className="page">
       <div className="page-head"><div><span>Staff console</span><h1>Administration</h1></div></div>
-      <section className="quick-grid four">
-        <div className="stat-card tone-violet"><div className="stat-icon"><Box /></div><div><strong>{s.lost ?? '–'}</strong><span>Lost reports</span></div></div>
-        <div className="stat-card tone-cyan"><div className="stat-icon"><PackageSearch /></div><div><strong>{s.found ?? '–'}</strong><span>Found reports</span></div></div>
-        <div className="stat-card tone-gold"><div className="stat-icon"><KeyRound /></div><div><strong>{s.pendingClaims ?? '–'}</strong><span>Claims to review</span></div></div>
-        <div className="stat-card tone-green"><div className="stat-icon"><CheckCircle2 /></div><div><strong>{s.recovered ?? '–'}</strong><span>Returned</span></div></div>
+      <section className="kpi-row admin-kpis">
+        {tiles.map(({ key, label, value, icon: Icon, tone, hint, open }) => (
+          <button key={key} type="button" className={`kpi tone-${tone} ${activeTile === key ? 'selected' : ''}`} onClick={() => { open(); scrollToList() }} aria-pressed={activeTile === key}>
+            <div className="kpi-top"><span>{label}</span><div className="kpi-icon"><Icon /></div></div>
+            <strong>{value ?? '–'}</strong>
+            <small>{hint} →</small>
+          </button>
+        ))}
       </section>
 
-      <div className="tabs" role="tablist">
+      <div className="tabs" role="tablist" ref={listRef}>
         {TABS.map(({ key, label, icon: Icon }) => (
-          <button key={key} role="tab" aria-selected={tab === key} className={tab === key ? 'active' : ''} onClick={() => setTab(key)}>
+          <button key={key} role="tab" aria-selected={tab === key} className={tab === key ? 'active' : ''} onClick={() => (key === 'items' ? showItems(ALL_ITEMS) : setTab(key))}>
             <Icon />{label}{counts[key] > 0 && <span className="count">{counts[key]}</span>}
           </button>
         ))}
@@ -77,7 +101,7 @@ export default function AdminPage({ api, refresh, dataVersion }) {
       ) : <div className="empty-state compact"><p>No found items waiting for verification.</p></div>)}
 
       {tab === 'items' && (items.loading && !items.data ? <Loading /> : items.error ? <ErrorBox message={items.error} onRetry={items.reload} /> : (
-        <ItemTable items={items.data} onStatus={(item, status) => run(() => api.setItemStatus(item.id, status), `"${item.title}" set to ${STATUS_LABELS[status]}.`)} />
+        <ItemTable items={items.data} filter={itemFilter} onFilter={setItemFilter} onStatus={(item, status) => run(() => api.setItemStatus(item.id, status), `"${item.title}" set to ${STATUS_LABELS[status]}.`)} />
       ))}
     </div>
   )
@@ -121,22 +145,37 @@ function ClaimList({ claims, onReview }) {
   )
 }
 
-function ItemTable({ items, onStatus }) {
+function ItemTable({ items, filter, onFilter, onStatus }) {
   const [query, setQuery] = useState('')
-  const shown = useMemo(() => items.filter((i) => `${i.title} ${i.location} ${i.category}`.toLowerCase().includes(query.toLowerCase())), [items, query])
+  const shown = useMemo(() => items.filter((i) =>
+    (filter.type === 'ALL' || i.type === filter.type)
+    && (filter.status === 'ALL' || i.status === filter.status)
+    && `${i.title} ${i.location} ${i.category} ${i.reporter?.name || ''}`.toLowerCase().includes(query.toLowerCase()),
+  ), [items, query, filter])
   return (
     <>
-      <div className="filter-bar"><label className="search-box"><Search /><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Filter reports" aria-label="Filter reports" /></label></div>
+      <div className="filter-bar">
+        <label className="search-box"><Search /><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Filter by item, place or reporter" aria-label="Filter reports" /></label>
+        <select value={filter.type} onChange={(e) => onFilter({ ...filter, type: e.target.value })} aria-label="Report type">
+          <option value="ALL">Lost & found</option><option value="LOST">Lost</option><option value="FOUND">Found</option>
+        </select>
+        <select value={filter.status} onChange={(e) => onFilter({ ...filter, status: e.target.value })} aria-label="Status">
+          <option value="ALL">Any status</option>{Object.entries(STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </select>
+      </div>
+      <p className="result-count">{shown.length} {shown.length === 1 ? 'report' : 'reports'}</p>
+      {shown.length === 0 ? <div className="empty-state compact"><p>No reports match these filters.</p></div> : (
       <div className="table-wrap">
         <table className="admin-table">
-          <thead><tr><th>Item</th><th>Type</th><th>Location</th><th>Date</th><th>Status</th><th>Update</th></tr></thead>
+          <thead><tr><th>Item</th><th>Type</th><th>Location</th><th>Reported by</th><th>Submitted</th><th>Status</th><th>Update</th></tr></thead>
           <tbody>
             {shown.map((item) => (
               <tr key={item.id}>
                 <td><Link to={`/item/${item.id}`}>{item.title}</Link><small>{item.category}</small></td>
                 <td>{typeLabel(item.type)}</td>
                 <td>{item.location}</td>
-                <td>{formatDate(item.date)}</td>
+                <td>{item.reporter?.name || '–'}</td>
+                <td>{formatDate(item.createdAt)}</td>
                 <td><StatusPill status={item.status} /></td>
                 <td>
                   <select value={item.status} onChange={(e) => onStatus(item, e.target.value)} aria-label={`Status for ${item.title}`}>
@@ -148,6 +187,7 @@ function ItemTable({ items, onStatus }) {
           </tbody>
         </table>
       </div>
+      )}
     </>
   )
 }

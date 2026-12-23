@@ -15,6 +15,12 @@ export const typeLabel = (type) => (type === 'LOST' ? 'Lost' : 'Found')
 export const formatDate = (value) =>
   new Date(value).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
 
+export const formatDateTime = (value) =>
+  new Date(value).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' })
+
+// Short, human-readable reference shown to users and staff (e.g. LF-3F9A2C).
+export const reference = (id) => `LF-${String(id).replace(/[^a-z0-9]/gi, '').slice(-6).toUpperCase()}`
+
 export function timeAgo(value) {
   const minutes = Math.round((Date.now() - new Date(value)) / 60000)
   if (minutes < 1) return 'just now'
